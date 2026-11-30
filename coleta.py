@@ -10,10 +10,10 @@ T = tok('META_TOKEN', '~/.config/meta/token')
 H = {'Authorization': 'Bearer ' + tok('HUBSPOT_TOKEN', '~/.config/hubspot/token')}
 ACC = CFG['conta']; FILTRO = CFG['filtro_campanha']
 
-def meta(url, p):
+def meta(url, p, tentativas=8):
     out = []
     while url:
-        for tent in range(8):
+        for tent in range(tentativas):
             try:
                 r = requests.get(url, params=p, timeout=180).json()
             except Exception as e:
@@ -36,22 +36,39 @@ ins = meta(G + ACC + '/insights', {'access_token': T, 'level': 'ad', 'time_incre
       'fields': 'campaign_id,campaign_name,adset_name,ad_id,ad_name,spend,impressions,inline_link_clicks,actions',
       'time_range': json.dumps({'since': ini, 'until': fim}), 'filtering': filt})
 print('insights', len(ins))
-ads = meta(G + ACC + '/ads', {'access_token': T, 'limit': 200, 'filtering': filt,
-      'fields': 'name,effective_status,campaign_id,creative{thumbnail_url,image_url,object_story_spec{link_data{link,picture},video_data{image_url}},asset_feed_spec{link_urls,images}}'})
-print('anúncios', len(ads))
-# Miniatura maior que a de 64px: pede thumbnail 400px pelos ids dos creatives
-cids = list({a['creative']['id'] for a in ads if a.get('creative')})
-thumbs = {}
-for i in range(0, len(cids), 25):
+# Anúncios: chamada leve (a pesada estourava o limite 80004 da conta) + creatives pelos ids.
+# Se a Meta não liberar, reaproveita página/miniatura da versão publicada em vez de parar tudo.
+anterior = None
+try:
+    ads = meta(G + ACC + '/ads', {'access_token': T, 'limit': 200, 'filtering': filt,
+          'fields': 'name,effective_status,campaign_id,creative{id}'}, tentativas=6)
+    cids = list({a['creative']['id'] for a in ads if a.get('creative')})
+    det = {}
+    for i in range(0, len(cids), 25):
+        for tent in range(4):
+            try:
+                j = requests.get(G, params={'access_token': T, 'ids': ','.join(cids[i:i+25]), 'thumbnail_width': 400, 'thumbnail_height': 400,
+                    'fields': 'thumbnail_url,object_story_spec{link_data{link}},asset_feed_spec{link_urls}'}, timeout=60).json()
+            except Exception as e:
+                print('creatives', e); time.sleep(20); continue
+            if 'error' in j:
+                print('creatives erro', j['error'].get('code')); time.sleep(60 * (tent + 1)); continue
+            det.update({k: v for k, v in j.items() if isinstance(v, dict)}); break
+    for a in ads:
+        c = a.get('creative') or {}
+        d = det.get(c.get('id'), {})
+        c.update({k: v for k, v in d.items() if k != 'thumbnail_url'})
+        if d.get('thumbnail_url'): c['thumb400'] = d['thumbnail_url']
+    print('anúncios', len(ads), 'creatives', len(det))
+except SystemExit:
+    print('anúncios indisponíveis: usando página/miniatura da versão publicada')
+    ads = []
     try:
-        j = requests.get(G, params={'access_token': T, 'ids': ','.join(cids[i:i+25]), 'fields': 'thumbnail_url', 'thumbnail_width': 400, 'thumbnail_height': 400}, timeout=60).json()
-        for k, v in j.items():
-            if isinstance(v, dict) and v.get('thumbnail_url'): thumbs[k] = v['thumbnail_url']
+        pub = requests.get('https://planodevoo-dashboard.vercel.app/data.json', timeout=60).json()
+        anterior = {'ad_pag': pub.get('ad_pag', {}), 'cre': pub.get('cre', {})}
     except Exception as e:
-        print('thumbs', e)
-for a in ads:
-    c = a.get('creative') or {}
-    if c.get('id') in thumbs: c['thumb400'] = thumbs[c['id']]
+        print('sem versão publicada', e)
+        raise SystemExit(1)
 
 subs = []; after = None
 while True:
@@ -63,4 +80,4 @@ while True:
     subs += j.get('results', []); after = j.get('paging', {}).get('next', {}).get('after')
     if not after: break
 print('envios', len(subs))
-json.dump({'ins': ins, 'ads': ads, 'subs': subs, 'coleta': dt.datetime.now(TZ).isoformat(timespec='minutes')}, open(os.path.join(RAW, 'raw.json'), 'w'))
+json.dump({'ins': ins, 'ads': ads, 'anterior': anterior, 'subs': subs, 'coleta': dt.datetime.now(TZ).isoformat(timespec='minutes')}, open(os.path.join(RAW, 'raw.json'), 'w'))

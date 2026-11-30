@@ -1,7 +1,51 @@
 {
- "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}, {"key": "Cache-Control", "value": "no-cache"}]}],
+ "headers": [
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "no-cache"
+    }
+   ]
+  }
+ ],
  "buildCommand": "",
  "outputDirectory": "site",
  "framework": null,
- "git": {"deploymentEnabled": {"main": true}}
+ "git": {
+  "deploymentEnabled": {
+   "main": true
+  }
+ },
+ "crons": [
+  {
+   "path": "/api/disparar",
+   "schedule": "47 0 * * *"
+  },
+  {
+   "path": "/api/disparar",
+   "schedule": "47 9 * * *"
+  },
+  {
+   "path": "/api/disparar",
+   "schedule": "47 12 * * *"
+  },
+  {
+   "path": "/api/disparar",
+   "schedule": "47 15 * * *"
+  },
+  {
+   "path": "/api/disparar",
+   "schedule": "47 18 * * *"
+  },
+  {
+   "path": "/api/disparar",
+   "schedule": "47 21 * * *"
+  }
+ ]
 }
