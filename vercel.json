@@ -21,31 +21,5 @@
   "deploymentEnabled": {
    "main": true
   }
- },
- "crons": [
-  {
-   "path": "/api/disparar",
-   "schedule": "47 0 * * *"
-  },
-  {
-   "path": "/api/disparar",
-   "schedule": "47 9 * * *"
-  },
-  {
-   "path": "/api/disparar",
-   "schedule": "47 12 * * *"
-  },
-  {
-   "path": "/api/disparar",
-   "schedule": "47 15 * * *"
-  },
-  {
-   "path": "/api/disparar",
-   "schedule": "47 18 * * *"
-  },
-  {
-   "path": "/api/disparar",
-   "schedule": "47 21 * * *"
-  }
- ]
+ }
 }
