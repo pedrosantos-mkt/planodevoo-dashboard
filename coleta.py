@@ -48,7 +48,7 @@ try:
         for tent in range(4):
             try:
                 j = requests.get(G, params={'access_token': T, 'ids': ','.join(cids[i:i+25]), 'thumbnail_width': 400, 'thumbnail_height': 400,
-                    'fields': 'thumbnail_url,object_story_spec{link_data{link}},asset_feed_spec{link_urls}'}, timeout=60).json()
+                    'fields': 'thumbnail_url,object_story_spec{link_data{link}},asset_feed_spec{link_urls},effective_instagram_media_id,effective_object_story_id'}, timeout=60).json()
             except Exception as e:
                 print('creatives', e); time.sleep(20); continue
             if 'error' in j:
@@ -59,7 +59,20 @@ try:
         d = det.get(c.get('id'), {})
         c.update({k: v for k, v in d.items() if k != 'thumbnail_url'})
         if d.get('thumbnail_url'): c['thumb400'] = d['thumbnail_url']
-    print('anúncios', len(ads), 'creatives', len(det))
+    # link do post do anúncio no Instagram (permalink da mídia), para abrir pelo painel
+    mids = list({v.get('effective_instagram_media_id') for v in det.values() if v.get('effective_instagram_media_id')})
+    perm = {}
+    for i in range(0, len(mids), 25):
+        try:
+            j = requests.get(G, params={'access_token': T, 'ids': ','.join(mids[i:i+25]), 'fields': 'permalink'}, timeout=60).json()
+            perm.update({k: v['permalink'] for k, v in j.items() if isinstance(v, dict) and v.get('permalink')})
+        except Exception as e:
+            print('permalinks', e)
+    for a in ads:
+        c = a.get('creative') or {}
+        if perm.get(c.get('effective_instagram_media_id')): c['ig'] = perm[c['effective_instagram_media_id']]
+        if c.get('effective_object_story_id'): c['fb'] = 'https://www.facebook.com/' + c['effective_object_story_id']
+    print('anúncios', len(ads), 'creatives', len(det), 'links IG', len(perm))
 except SystemExit:
     print('anúncios indisponíveis: usando página/miniatura da versão publicada')
     ads = []

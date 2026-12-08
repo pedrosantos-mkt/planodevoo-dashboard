@@ -19,7 +19,8 @@ for a in R['ads']:
     links = [l for l in links if l]
     ad_pag[a['id']] = pagina(links[0]) if links else '—'
     n = a['name']
-    d = cre.setdefault(n, {'thumb': '', 'ativos': 0, 'anuncios': 0})
+    d = cre.setdefault(n, {'thumb': '', 'ativos': 0, 'anuncios': 0, 'ig': '', 'fb': ''})
+    d['ig'] = d['ig'] or c.get('ig', ''); d['fb'] = d['fb'] or c.get('fb', '')
     d['thumb'] = d['thumb'] or c.get('thumb400') or c.get('thumbnail_url') or ''
     d['anuncios'] += 1; d['ativos'] += a.get('effective_status') == 'ACTIVE'
 if R.get('anterior'):  # Meta não liberou /ads nesta rodada
