@@ -176,6 +176,7 @@ const R=(n,d=0)=>isFinite(n)&&n!==null?'R$ '+nf(n,d):'—';
 const P=(n,d=2)=>isFinite(n)?nf(n,d)+'%':'—';
 const dv=(a,b)=>b?a/b:NaN;
 const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const ddmes=s=>s.slice(8,10)+'/'+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+s.slice(5,7)-1];
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const ndias=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5)+1;
 let D,M,HOJE,F={a:null,b:null},CRI='VD';
@@ -221,7 +222,7 @@ function desenha(){
   const cpl=dv(T.sp,L.n),cpq=dv(T.sp,L.q);
   const st=(l,v,s)=>`<div class="st"><div class="l">${l}</div><div class="v">${v}</div>${s}</div>`;
   const rt=(n,v,m,up,fm)=>`<div class="rate"><span class="p ${bgc(v,m,up)}">${fm(v)}</span><span class="n">${n}</span><span class="pill"><i>META</i>${fm(m)}</span></div>`;
-  let h=`<section class="card"><div class="ct"><span class="bar-l"></span><span class="t2">${D.cfg.nome}</span><span class="chip">Investimento no período · ${R(T.sp)}</span><span class="r">${ddmm(a)} → ${ddmm(b)}</span></div>
+  let h=`<section class="card"><div class="ct"><span class="bar-l"></span><span class="t2">${D.cfg.nome}</span><span class="chip">Investimento no período · ${R(T.sp)}</span><span class="r">${ddmes(a)} → ${ddmes(b)}</span></div>
   <div class="funnel">
    <div class="st"><div class="l">CPM</div><div class="v ${cls(cpm,M.cpm,false)}">${R(cpm)}</div><span class="pill"><i>META</i>${R(M.cpm)}</span><div class="s" style="margin-top:6px">${nf(T.im)} impressões</div></div>
    ${rt('CTR',ctr,M.ctr,true,v=>P(v))}
