@@ -318,13 +318,13 @@ function desenha(){
   {const cm=by(md,r=>r[2]),cl=by(ld,l=>l[2]);
    const fmtN=n=>/\[(VD|VID|VIDEO)\]/i.test(n)?'VD':/\[(IMG|EST|ESTATICO)\]/i.test(n)?'IMG':'';
    const all=D.nomes.map((n,i)=>{const t=agg(cm.get(i)||[]),l=ldsum(cl.get(i)||[]);const anuncios=new Set((cm.get(i)||[]).map(r=>r[1])).size;return{n,t,l,anuncios,cpq:dv(t.sp,l.q),ctr:dv(t.cl*100,t.im)}}).filter(x=>x.t.sp>0);
-   const doF=all.filter(x=>fmtN(x.n)===CRI);const ok=doF.filter(x=>x.l.q>0);const semc=doF.length-ok.length;
+   const doF=all.filter(x=>fmtN(x.n)===CRI&&((D.cre[x.n]||{}).ativos||0)>0);const ok=doF.filter(x=>x.l.q>0);const semc=doF.length-ok.length;
    ok.sort((x,y)=>x.cpq-y.cpq);
    const half=Math.min(10,Math.ceil(ok.length/2)),best=ok.slice(0,half),worst=ok.slice(half).reverse().slice(0,10);
    const card=(x,i)=>{const cr=D.cre[x.n]||{},th=cr.thumb,lk=cr.ig||cr.fb||'';const main=[R(x.cpq,2),'Custo/lead qualificado',cls(x.cpq,M.cpq)];
      return `<div class="cc"><${lk?`a href="${lk}" target="_blank" rel="noopener" title="Abrir o anúncio no ${cr.ig?'Instagram':'Facebook'}"`:'div'} class="im" style="${th?`background-image:url('${th}')`:''}"><span class="rk">#${i+1}</span>${lk?`<span class="ig"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Ver no ${cr.ig?'Instagram':'Facebook'}</span>`:''}</${lk?'a':'div'}><div class="bd"><div class="nm">${x.n}</div><div><div class="mv ${main[2]}">${main[0]}</div><div class="ml">${main[1]}</div></div><div class="gr"><div>Leads<b>${nf(x.l.n)}</b></div><div>Qualificados<b>${nf(x.l.q)}</b></div><div>CTR<b>${P(x.ctr)}</b></div><div>Custo/lead<b>${R(dv(x.t.sp,x.l.n),2)}</b></div><div style="grid-column:span 2">Investimento · ${x.anuncios} campanha${x.anuncios===1?'':'s'}<b>${R(x.t.sp,2)}</b></div></div></div></div>`};
    h+=`<section class="card"><div class="ct"><h2>Criativos · ${CRI==='VD'?'vídeos':'estáticos'} por custo/lead qualificado</h2><div class="seg" style="margin-left:auto" id="cri"><button data-c="VD" class="${CRI==='VD'?'on':''}">Vídeo</button><button data-c="IMG" class="${CRI==='IMG'?'on':''}">Estático</button></div></div>
-   <div class="note">Mesmo criativo somado nas ${D.camps.length} campanhas · lead ligado ao criativo pelo utm_term do formulário · ${doF.length} ${CRI==='VD'?'vídeos':'estáticos'} com investimento no período · clique na imagem para abrir o anúncio</div>
+   <div class="note">Mesmo criativo somado nas ${D.camps.length} campanhas · lead ligado ao criativo pelo utm_term do formulário · só anúncios ativos agora (${doF.length} ${CRI==='VD'?'vídeos':'estáticos'} ativos com investimento no período) · clique na imagem para abrir o anúncio</div>
    <div class="sub-h g">Melhores criativos</div><div class="cg">${best.map(card).join('')}</div>
    ${worst.length?`<div class="sub-h b">Piores criativos</div><div class="cg">${worst.map(card).join('')}</div>`:''}
    <div class="foot">Sem custo calculável (sem lead qualificado no período) · ${semc} criativo${semc===1?'':'s'}</div></section>`;}
