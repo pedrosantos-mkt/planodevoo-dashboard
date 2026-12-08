@@ -101,6 +101,8 @@ tr.hj td{color:var(--tx2)}
 .cn.full{white-space:normal;max-width:none;word-break:break-all}
 .grp th{border-bottom:0;padding-bottom:0;color:var(--gold);text-align:center}
 .sm{font-size:11px;color:var(--tx3)}
+.mn{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:-8px 0 14px;background:var(--bg);border-bottom:1px solid var(--line)}.mn::-webkit-scrollbar{display:none}.mn a{flex:none;font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);text-decoration:none;padding:9px 12px;border:1px solid var(--line2);border-radius:999px;white-space:nowrap}.mn a:hover{color:var(--tx)}.mn a.on{color:#141a2b;background:var(--gold);border-color:var(--gold)}#app section{scroll-margin-top:64px}
+.vxg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}.vx .v{font-size:28px}.vx .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:14px}.vx .gr div{font-size:12px;color:var(--tx3)}.vx .gr b{display:block;font-size:18px;color:var(--tx);margin-top:2px}.vx .gr b.g{color:var(--good)}.vx .gr b.b{color:var(--bad)}
 .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
 .pk .pb .v{font-size:24px}
 /* faixas */
@@ -140,7 +142,7 @@ tr.hj td{color:var(--tx2)}
   tr.tot td{border:0}
 }
 @media (max-width:1000px){.cg{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:700px){.tk .bc{display:none}.tk .inf{gap:10px 14px;padding:12px 14px;min-width:0}.tk .inf b{font-size:13px}.hd{gap:8px}.tk .lg{padding:12px 14px}.tk .lg .vb{font-size:22px}.wrap{padding:0 16px}.proj,.pk{grid-template-columns:1fr}.cg{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:1fr 1fr}.fr{grid-template-columns:1fr;gap:4px}.fr .q{text-align:left}.card{padding:16px}}
+@media (max-width:700px){.vxg{grid-template-columns:1fr}.tk .bc{display:none}.tk .inf{gap:10px 14px;padding:12px 14px;min-width:0}.tk .inf b{font-size:13px}.hd{gap:8px}.tk .lg{padding:12px 14px}.tk .lg .vb{font-size:22px}.wrap{padding:0 16px}.proj,.pk{grid-template-columns:1fr}.cg{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:1fr 1fr}.fr{grid-template-columns:1fr;gap:4px}.fr .q{text-align:left}.card{padding:16px}}
 .err{padding:40px;text-align:center;color:var(--tx2)}
 </style>
 </head>
@@ -163,6 +165,7 @@ tr.hj td{color:var(--tx2)}
     <span class="upd" id="up"></span>
     <button class="btn out" id="rf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Atualizar dados</button>
   </div>
+  <nav class="mn" id="mn" aria-label="Seções"></nav>
   <div id="app"><div class="err">Carregando…</div></div>
 </main>
 <script>
@@ -271,6 +274,28 @@ function desenha(){
    for(const k of ks)h+=row(k,agg(tm.get(k)||[]),ldsum(tl.get(k)||[]));
    h+=row('Total',T,L,1)+`</tbody></table></div></section>`;}
 
+  // vídeo x estático (formato vem do nome do criativo: [VD] ou [IMG])
+  {const fmt=i=>{if(i<0)return 'Não identificado';const n=(D.nomes[i]||'').toUpperCase();return /\[(VD|VID|VIDEO)\]/.test(n)?'Vídeo':/\[(IMG|EST|ESTATICO)\]/.test(n)?'Estático':'Não identificado'};
+   const fm=by(md,r=>fmt(r[2])),fl=by(ld,l=>fmt(l[2]));
+   const ks=['Vídeo','Estático','Não identificado'].filter(k=>fm.has(k)||fl.has(k));
+   const nc=k=>new Set((fm.get(k)||[]).filter(r=>r[5]>0).map(r=>r[2])).size;
+   const box=k=>{const t=agg(fm.get(k)||[]),l=ldsum(fl.get(k)||[]),cq=dv(t.sp,l.q),tx=dv(l.q*100,l.n);
+     return `<div class="pb vx"><div class="ml sm">${k==='Vídeo'?'VÍDEOS':'ESTÁTICOS'} · ${nc(k)} criativos</div><div class="v">${R(t.sp)}</div><div class="s2">${P(dv(t.sp*100,T.sp),0)} do investimento</div>
+      <div class="gr"><div>Custo por lead<b class="${cls(dv(t.sp,l.n),M.cpl)}">${R(dv(t.sp,l.n),2)}</b></div><div>Custo por MQL<b class="${cls(cq,M.cpq)}">${R(cq,2)}</b></div><div>Taxa de qualificação<b class="${cls(tx,M.tx_qualif,true)}">${P(tx,1)}</b></div><div>Leads · MQL<b>${nf(l.n)} · ${nf(l.q)}</b></div></div></div>`};
+   h+=`<section class="card"><div class="ct"><h2>Vídeo × Estático</h2><span class="r">MQL = lead qualificado (faturamento a partir de 100 mil/mês)</span></div>
+   <div class="vxg">${['Vídeo','Estático'].filter(k=>ks.includes(k)).map(box).join('')}</div>
+   <div class="note">Formato pelo nome do criativo ([VD] ou [IMG]) · lead ligado ao criativo pelo utm_term · metas: custo/lead ${R(M.cpl)}, custo/MQL ${R(M.cpq)}, qualificação ${P(M.tx_qualif,0)}</div>
+   <div class="tw"><table><thead><tr><th>Formato</th><th>Investimento</th><th>% do invest.</th><th>Leads</th><th>Custo/lead</th><th>MQL</th><th>Custo/MQL</th><th>Tx qualif.</th><th>CTR</th><th>Conv. página</th></tr></thead><tbody>`;
+   const row=(k,t,l,tot)=>`<tr class="${tot?'tot':''}"><td>${k}</td><td>${t.sp?R(t.sp):'—'}</td><td>${t.sp?P(dv(t.sp*100,T.sp),0):'—'}</td><td>${nf(l.n)}</td><td class="${tot||!t.sp?'':cls(dv(t.sp,l.n),M.cpl)}">${t.sp?R(dv(t.sp,l.n),2):'—'}</td><td>${nf(l.q)}</td><td class="${tot||!t.sp?'':cls(dv(t.sp,l.q),M.cpq)}">${t.sp?R(dv(t.sp,l.q),2):'—'}</td><td class="${tot?'':cls(dv(l.q*100,l.n),M.tx_qualif,true)}">${P(dv(l.q*100,l.n),1)}</td><td>${t.im?P(dv(t.cl*100,t.im)):'—'}</td><td>${t.lpv?P(dv(l.n*100,t.lpv),1):'—'}</td></tr>`;
+   for(const k of ks)h+=row(k,agg(fm.get(k)||[]),ldsum(fl.get(k)||[]));
+   h+=row('Total',T,L,1)+`</tbody></table></div>`;
+   // mesmo corte por público, para não confundir formato com mix de quente/frio
+   const tp=r=>D.camps[r[1]].temp, tpl=l=>l[1]<0?'Sem tag':D.camps[l[1]].temp;
+   const cm2=by(md,r=>tp(r)+'|'+fmt(r[2])),cl2=by(ld,l=>tpl(l)+'|'+fmt(l[2]));
+   let sub='';for(const p of ['Quente','Frio'])for(const k of ['Vídeo','Estático']){const t=agg(cm2.get(p+'|'+k)||[]),l=ldsum(cl2.get(p+'|'+k)||[]);if(t.sp||l.n)sub+=row(p+' · '+k,t,l)}
+   if(sub)h+=`<div class="note" style="margin-top:18px">Por público</div><div class="tw"><table><thead><tr><th>Público · formato</th><th>Investimento</th><th>% do invest.</th><th>Leads</th><th>Custo/lead</th><th>MQL</th><th>Custo/MQL</th><th>Tx qualif.</th><th>CTR</th><th>Conv. página</th></tr></thead><tbody>${sub}</tbody></table></div>`;
+   h+=`</section>`;}
+
   // páginas
   {const pm=by(md,r=>r[3]),pl=by(ld,l=>l[3]);const ks=[...new Set([...pm.keys(),...pl.keys()])].map(i=>({k:D.paginas[i],t:agg(pm.get(i)||[]),l:ldsum(pl.get(i)||[])})).sort((x,y)=>y.l.n-x.l.n||y.t.sp-x.t.sp);
    h+=`<section class="card"><div class="ct"><h2>Páginas de captação</h2></div><div class="pk">
@@ -302,10 +327,22 @@ function desenha(){
    ${worst.length?`<div class="sub-h b">Piores criativos</div><div class="cg">${worst.map(card).join('')}</div>`:''}
    <div class="foot">${CRI==='cpq'?'Sem custo calculável (sem lead qualificado no período)':'Com menos de 300 impressões'} · ${semc} criativo${semc===1?'':'s'}</div></section>`;}
 
-  $('#app').innerHTML=h;
+  $('#app').innerHTML=h;menu();
   document.querySelectorAll('.tw table').forEach(t=>{const hs=t.querySelectorAll('thead tr:last-child th');const L=[...hs].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=L[i]||''))});
   document.querySelectorAll('#cri button').forEach(x=>x.onclick=()=>{CRI=x.dataset.c;desenha()});
 }
+
+// menu de seções: um botão por bloco, rola até ele e marca o bloco visível
+const NOMES=[['Projeção','Projeção'],['Funil dia a dia','Dia a dia'],['Campanhas','Campanhas'],['Público quente','Quente × Frio'],['Vídeo × Estático','Vídeo × Estático'],['Páginas','Páginas'],['Faixa','Faturamento'],['Criativos','Criativos']];
+let OBS;
+function menu(){const secs=[...document.querySelectorAll('#app section')];let html='';
+  secs.forEach((sec,i)=>{const t=(sec.querySelector('h2')||{}).textContent||'';const n=i===0?'Funil':((NOMES.find(([k])=>t.startsWith(k))||[0,t.split('·')[0].trim()])[1]);
+    sec.id='s'+i;html+=`<a href="#s${i}" data-i="${i}">${n}</a>`});
+  const mn=$('#mn');mn.innerHTML=html;const a0=mn.querySelector('a');if(a0)a0.classList.add('on');
+  mn.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById('s'+a.dataset.i).scrollIntoView({behavior:'smooth',block:'start'})};
+  if(OBS)OBS.disconnect();
+  OBS=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){const i=x.target.id.slice(1);mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.i===i));const on=mn.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}},{rootMargin:'-70px 0px -70% 0px'});
+  secs.forEach(s=>OBS.observe(s))}
 function quick(){const fim=D.cfg.fim;
   if(F.a===D.cfg.inicio&&F.b===fim)return'tudo';if(F.a===HOJE&&F.b===HOJE)return'hoje';
   const o=addD(HOJE,-1);if(F.a===o&&F.b===o)return'ontem';const s=addD(HOJE,-6);if(F.b===HOJE&&F.a===(s<D.cfg.inicio?D.cfg.inicio:s))return'7';return''}
