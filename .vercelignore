@@ -1,1 +1,6 @@
-# vazio de propósito: com este arquivo a CLI da Vercel não usa o .gitignore e envia o site/data.json gerado na hora
+# sem .gitignore aqui de propósito: a CLI da Vercel precisa enviar o site/data.json gerado na hora
+node_modules
+.env.local
+raw
+prototipo-*.png
+site/teste.html
