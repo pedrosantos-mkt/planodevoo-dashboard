@@ -258,7 +258,7 @@ function desenha(){
   {const g=GR||D.cfg.grupos||{membros:[]};const tl=D.leads.length;
    const lin=(v,i)=>`<label class="gi"><span>Grupo ${i+1}</span><input type="number" min="0" inputmode="numeric" value="${v}"><button type="button" class="gx" title="Remover grupo" aria-label="Remover grupo ${i+1}">×</button></label>`;
    const t=g.membros.reduce((x,y)=>x+y,0);
-   h+=`<section class="card" id="grp"><div class="ct"><h2>Grupos de WhatsApp</h2><span class="r">${g.atualizado?'contagem de '+g.atualizado:'sem contagem'}</span><button class="btn out" id="ged" style="margin-left:12px">${GED?'Cancelar':'Editar contagem'}</button></div>
+   h+=`<section class="card grp"><div class="ct"><h2>Grupos de WhatsApp</h2><span class="r">${g.atualizado?'contagem de '+g.atualizado:'sem contagem'}</span><button class="btn out" id="ged" style="margin-left:12px">${GED?'Cancelar':'Editar contagem'}</button></div>
    <div class="gp"><div class="pb"><div class="v" id="gt">${nf(t)}</div><div class="s">Pessoas nos grupos <em>(${g.membros.length} grupos)</em></div></div>
    <div class="pb"><div class="v" id="gpc">${P(dv(t*100,tl),0)}</div><div class="s">Entrada no grupo <em id="gde">(${nf(t)} de ${nf(tl)} leads)</em></div></div></div>
    ${GED?`<form class="ge" id="gf"><div class="gl" id="gl">${(g.membros.length?g.membros:[0]).map(lin).join('')}</div>
@@ -347,7 +347,7 @@ function desenha(){
   $('#app').innerHTML=h;menu();
   document.querySelectorAll('.tw table').forEach(t=>{const hs=t.querySelectorAll('thead tr:last-child th');const L=[...hs].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=L[i]||''))});
   document.querySelectorAll('#cri button').forEach(x=>x.onclick=()=>{CRI=x.dataset.c;desenha()});
-  {const ed=$('#ged');if(ed)ed.onclick=()=>{GED=!GED;desenha();$('#grp').scrollIntoView({block:'nearest'})};
+  {const ed=$('#ged');if(ed)ed.onclick=()=>{GED=!GED;desenha();$('.grp').scrollIntoView({block:'nearest'})};
    const gf=$('#gf');if(gf){const tl=D.leads.length,vals=()=>[...gf.querySelectorAll('.gi input')].map(i=>Math.max(0,Math.round(+i.value||0)));
     const soma=()=>{const t=vals().reduce((x,y)=>x+y,0);$('#gt').textContent=nf(t);$('#gpc').textContent=P(dv(t*100,tl),0);$('#gde').textContent=`(${nf(t)} de ${nf(tl)} leads)`};
     const liga=()=>{gf.querySelectorAll('.gi').forEach((l,i)=>{l.querySelector('span').textContent='Grupo '+(i+1);l.querySelector('input').oninput=soma;l.querySelector('.gx').onclick=()=>{if(gf.querySelectorAll('.gi').length>1){l.remove();liga();soma()}}})};
@@ -356,7 +356,7 @@ function desenha(){
     gf.onsubmit=async e=>{e.preventDefault();const m=$('#gm');m.textContent='Salvando…';m.className='gm';
       try{const r=await fetch('/api/grupos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:$('#gpin').value,membros:vals().filter(v=>v>0)})});const j=await r.json();
         if(!r.ok||!j.ok){m.textContent=j.erro||'Não consegui salvar';m.className='gm b';return}
-        GR={membros:j.membros,atualizado:j.atualizado};GED=false;desenha();$('#grp').scrollIntoView({block:'nearest'})}
+        GR={membros:j.membros,atualizado:j.atualizado};GED=false;desenha();$('.grp').scrollIntoView({block:'nearest'})}
       catch(err){m.textContent='Sem conexão, tente de novo';m.className='gm b'}}}}
 }
 
