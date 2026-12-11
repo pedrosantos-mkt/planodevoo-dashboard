@@ -56,6 +56,19 @@ FAIXAS = ['Menor que 100 mil por mês', '100 mil a 200 mil por mês', '200 mil a
           '1 milhão a 3 milhões por mês', '3 milhões a 6 milhões por mês', 'Maior que 6 milhões por mês']
 v = lambda s, k: next((x['value'] for x in s['values'] if x['name'] == k), '')
 nome_c = {c['nome']: i for i, c in enumerate(camps)}
+# estado do lead pelo DDD do telefone (o formulário não pergunta o estado)
+DDD = {}
+for uf, ds in {'SP': '11 12 13 14 15 16 17 18 19', 'RJ': '21 22 24', 'ES': '27 28', 'MG': '31 32 33 34 35 37 38', 'PR': '41 42 43 44 45 46',
+               'SC': '47 48 49', 'RS': '51 53 54 55', 'DF': '61', 'GO': '62 64', 'TO': '63', 'MT': '65 66', 'MS': '67', 'AC': '68', 'RO': '69',
+               'BA': '71 73 74 75 77', 'SE': '79', 'PE': '81 87', 'AL': '82', 'PB': '83', 'RN': '84', 'CE': '85 88', 'PI': '86 89',
+               'PA': '91 93 94', 'AM': '92 97', 'RR': '95', 'AP': '96', 'MA': '98 99'}.items():
+    for d in ds.split(): DDD[d] = uf
+UFS = sorted(set(DDD.values()))
+def uf_tel(tel):
+    n = re.sub(r'\D', '', tel or '')
+    if n.startswith('55') and len(n) >= 12: n = n[2:]
+    n = n.lstrip('0')
+    return UFS.index(DDD[n[:2]]) if len(n) in (10, 11) and n[:2] in DDD else -1
 seen = set(); leads = []; envios = 0
 for s in sorted(R['subs'], key=lambda s: s['submittedAt']):
     t = dt.datetime.fromtimestamp(s['submittedAt'] / 1000, TZ)
@@ -70,12 +83,12 @@ for s in sorted(R['subs'], key=lambda s: s['submittedAt']):
     term = v(s, 'utm_term').strip()
     fx = v(s, 'annualrevenue')
     leads.append([t.date().isoformat(), c, ni(term) if term else -1, pi(pagina(s.get('pageUrl'))), FAIXAS.index(fx) if fx in FAIXAS else -1,
-                  0 if fx == FAIXAS[0] or fx not in FAIXAS else 1, 1 if src.startswith(('facebook', 'meta', 'fb', 'ig', 'instagram')) else 0])
+                  0 if fx == FAIXAS[0] or fx not in FAIXAS else 1, 1 if src.startswith(('facebook', 'meta', 'fb', 'ig', 'instagram')) else 0, uf_tel(v(s, 'phone'))])
 
 agora = dt.datetime.fromisoformat(R['coleta'])
 out = {'cfg': CFG, 'coleta': R['coleta'], 'hora': agora.strftime('%Hh%M'),
        'frac': round((agora.hour * 60 + agora.minute) / 1440, 3),
-       'camps': camps, 'nomes': nomes, 'paginas': paginas, 'conj': conj, 'faixas': FAIXAS, 'cre': cre, 'ad_pag': ad_pag, 'md': md, 'leads': leads, 'envios': envios}
+       'camps': camps, 'nomes': nomes, 'paginas': paginas, 'conj': conj, 'faixas': FAIXAS, 'ufs': UFS, 'cre': cre, 'ad_pag': ad_pag, 'md': md, 'leads': leads, 'envios': envios}
 os.makedirs(os.path.join(AQUI, 'site'), exist_ok=True)
 json.dump(out, open(os.path.join(AQUI, 'site', 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 sp = sum(r[5] for r in md); print('gasto', round(sp), 'leads', len(leads), 'qualif', sum(l[5] for l in leads), 'sem camp', sum(l[1] < 0 for l in leads), 'lpv', sum(r[8] for r in md))
