@@ -68,7 +68,23 @@ def uf_tel(tel):
     n = re.sub(r'\D', '', tel or '')
     if n.startswith('55') and len(n) >= 12: n = n[2:]
     n = n.lstrip('0')
-    return UFS.index(DDD[n[:2]]) if len(n) in (10, 11) and n[:2] in DDD else -1
+    # o formulário às vezes grava o código do país duas vezes (+55 55 81 9...): aí o DDD de verdade vem depois do segundo 55
+    if len(n) == 11 and n.startswith('55'):
+        if n[2] != '9': n = n[2:]                              # celular de DDD 55 sempre começa com 9; se não começa, o 55 é o país repetido
+        elif n[2:4] in DDD and n[4] == '9': return -1          # pode ser DDD 55 ou país repetido + DDD 9x: não dá para saber
+    return UFS.index(DDD[n[:2]]) if len(n) >= 9 and n[:2] in DDD else -1
+# Meta por estado: [data, uf, investimento, cliques]
+NOME_UF = {'acre': 'AC', 'alagoas': 'AL', 'amapá': 'AP', 'amazonas': 'AM', 'bahia': 'BA', 'ceará': 'CE', 'federal district': 'DF', 'distrito federal': 'DF',
+           'espírito santo': 'ES', 'goiás': 'GO', 'maranhão': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG', 'pará': 'PA',
+           'paraíba': 'PB', 'paraná': 'PR', 'pernambuco': 'PE', 'piauí': 'PI', 'rio de janeiro': 'RJ', 'rio grande do norte': 'RN',
+           'rio grande do sul': 'RS', 'rondônia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC', 'são paulo': 'SP', 'sergipe': 'SE', 'tocantins': 'TO'}
+if R.get('geo') is not None:
+    geo = []
+    for g in R['geo']:
+        uf = NOME_UF.get(re.sub(r'\s*\(state\)', '', g.get('region', '')).strip().lower())
+        geo.append([g['date_start'], UFS.index(uf) if uf else -1, round(float(g.get('spend', 0)), 2), int(g.get('inline_link_clicks', 0) or 0)])
+else:
+    geo = R.get('geo_pub') or []
 seen = set(); leads = []; envios = 0
 for s in sorted(R['subs'], key=lambda s: s['submittedAt']):
     t = dt.datetime.fromtimestamp(s['submittedAt'] / 1000, TZ)
@@ -88,7 +104,7 @@ for s in sorted(R['subs'], key=lambda s: s['submittedAt']):
 agora = dt.datetime.fromisoformat(R['coleta'])
 out = {'cfg': CFG, 'coleta': R['coleta'], 'hora': agora.strftime('%Hh%M'),
        'frac': round((agora.hour * 60 + agora.minute) / 1440, 3),
-       'camps': camps, 'nomes': nomes, 'paginas': paginas, 'conj': conj, 'faixas': FAIXAS, 'ufs': UFS, 'cre': cre, 'ad_pag': ad_pag, 'md': md, 'leads': leads, 'envios': envios}
+       'camps': camps, 'nomes': nomes, 'paginas': paginas, 'conj': conj, 'faixas': FAIXAS, 'ufs': UFS, 'geo': geo, 'cre': cre, 'ad_pag': ad_pag, 'md': md, 'leads': leads, 'envios': envios}
 os.makedirs(os.path.join(AQUI, 'site'), exist_ok=True)
 json.dump(out, open(os.path.join(AQUI, 'site', 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 sp = sum(r[5] for r in md); print('gasto', round(sp), 'leads', len(leads), 'qualif', sum(l[5] for l in leads), 'sem camp', sum(l[1] < 0 for l in leads), 'lpv', sum(r[8] for r in md))

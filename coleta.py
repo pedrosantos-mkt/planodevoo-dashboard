@@ -83,6 +83,19 @@ except SystemExit:
         print('sem versão publicada', e)
         raise SystemExit(1)
 
+# investimento e cliques por estado (breakdown region), por dia; se a Meta não liberar, usa o publicado
+geo = None
+try:
+    geo = meta(G + ACC + '/insights', {'access_token': T, 'level': 'account', 'breakdowns': 'region', 'time_increment': 1, 'limit': 500,
+          'fields': 'spend,inline_link_clicks', 'time_range': json.dumps({'since': ini, 'until': fim}), 'filtering': filt}, tentativas=5)
+    print('estados x dia', len(geo))
+except SystemExit:
+    print('estados indisponíveis: usando o publicado')
+    try:
+        geo_pub = requests.get('https://planodevoo-dashboard.vercel.app/data.json', timeout=60).json().get('geo')
+    except Exception as e:
+        geo_pub = None; print('sem versão publicada', e)
+
 subs = []; after = None
 while True:
     p = {'limit': 50}
@@ -93,4 +106,4 @@ while True:
     subs += j.get('results', []); after = j.get('paging', {}).get('next', {}).get('after')
     if not after: break
 print('envios', len(subs))
-json.dump({'ins': ins, 'ads': ads, 'anterior': anterior, 'subs': subs, 'coleta': dt.datetime.now(TZ).isoformat(timespec='minutes')}, open(os.path.join(RAW, 'raw.json'), 'w'))
+json.dump({'ins': ins, 'ads': ads, 'anterior': anterior, 'geo': geo, 'geo_pub': None if geo is not None else geo_pub, 'subs': subs, 'coleta': dt.datetime.now(TZ).isoformat(timespec='minutes')}, open(os.path.join(RAW, 'raw.json'), 'w'))
