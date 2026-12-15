@@ -176,7 +176,7 @@ tr.hj td{color:var(--tx2)}
 <script>
 const $=s=>document.querySelector(s);
 const nf=(n,d=0)=>isFinite(n)?n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
-const R=(n,d=0)=>isFinite(n)&&n!==null?'R$ '+nf(n,d):'—';
+const R=n=>isFinite(n)&&n!==null?'R$ '+nf(n,0):'—'; // valores em reais sempre redondos, sem centavos
 const P=(n,d=2)=>isFinite(n)?nf(n,d)+'%':'—';
 const dv=(a,b)=>b?a/b:NaN;
 const ddmm=s=>s.slice(8,10)+'/'+s.slice(5,7);
